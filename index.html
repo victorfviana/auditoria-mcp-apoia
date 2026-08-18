@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restrições do MCP da ApoIA</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Auditoria do servidor MCP da ApoIA: restricoes de uso de Claude, ChatGPT e Gemini sob a LGPD e a Resolucao CNJ 615/2025.">
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --ground: #FBFBFC;
+    --surface: #FFFFFF;
+    --ink: #16191D;
+    --ink-soft: #565D66;
+    --line: #DFE1E5;
+    --accent: #2E4A6B;
+    --accent-soft: #EAEFF5;
+    --crit: #A32219;
+    --crit-soft: #FBEDEC;
+    --warn: #8A5A00;
+    --warn-soft: #FBF3E3;
+    --ok: #1C6248;
+    --ok-soft: #E9F3EF;
+    --shadow: 0 1px 2px rgba(22,25,29,.05), 0 8px 24px rgba(22,25,29,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #14161A;
+      --surface: #1B1E23;
+      --ink: #E9EBEE;
+      --ink-soft: #A0A7B0;
+      --line: #2E333A;
+      --accent: #8FB3D9;
+      --accent-soft: #22303F;
+      --crit: #F0918A;
+      --crit-soft: #35211F;
+      --warn: #E5B563;
+      --warn-soft: #33291A;
+      --ok: #7CC6A8;
+      --ok-soft: #1B2E28;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #14161A;
+    --surface: #1B1E23;
+    --ink: #E9EBEE;
+    --ink-soft: #A0A7B0;
+    --line: #2E333A;
+    --accent: #8FB3D9;
+    --accent-soft: #22303F;
+    --crit: #F0918A;
+    --crit-soft: #35211F;
+    --warn: #E5B563;
+    --warn-soft: #33291A;
+    --ok: #7CC6A8;
+    --ok-soft: #1B2E28;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+    font-size: 17px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* ---------- cabeçalho ---------- */
+  header.doc {
+    padding: 56px 0 32px;
+    border-bottom: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-soft); font-weight: 600;
+  }
+  h1 {
+    font-family: "IBM Plex Serif", Georgia, serif;
+    font-size: clamp(30px, 4.6vw, 44px);
+    line-height: 1.14; margin: 0; font-weight: 600; text-wrap: balance;
+    letter-spacing: -.015em;
+  }
+  .standfirst {
+    font-family: "IBM Plex Serif", Georgia, serif;
+    font-size: 19px; color: var(--ink-soft); margin: 0; max-width: 62ch;
+  }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 8px 20px;
+    font-size: 13px; color: var(--ink-soft);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  /* ---------- veredicto ---------- */
+  .verdict {
+    margin: 40px 0 12px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 10px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .verdict-head {
+    background: var(--accent-soft); padding: 14px 24px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    font-weight: 600; color: var(--accent);
+  }
+  .verdict-body { padding: 24px 24px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .verdict-body p { margin: 0; }
+  .verdict-body strong { font-weight: 600; }
+
+  h2 {
+    font-family: "IBM Plex Serif", Georgia, serif;
+    font-size: 26px; font-weight: 600; letter-spacing: -.01em;
+    margin: 52px 0 4px; text-wrap: balance;
+  }
+  h2 + .sub { margin: 0 0 20px; color: var(--ink-soft); font-size: 15px; max-width: 64ch; }
+  h3 {
+    font-size: 17px; font-weight: 600; margin: 30px 0 8px;
+  }
+  p, li { max-width: 68ch; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 7px; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .88em;
+    background: var(--accent-soft); padding: 1px 5px; border-radius: 4px;
+  }
+
+  /* ---------- citação normativa ---------- */
+  blockquote.norm {
+    margin: 0 0 18px; padding: 14px 20px; background: var(--surface);
+    border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-family: "IBM Plex Serif", Georgia, serif; font-size: 16px; color: var(--ink);
+  }
+  blockquote.norm .src {
+    display: block; margin-top: 8px; font-family: "IBM Plex Mono", monospace;
+    font-size: 12px; color: var(--ink-soft); font-style: normal;
+  }
+
+  /* ---------- tabelas ---------- */
+  .scroll { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 640px; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th {
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-soft); font-weight: 600; background: var(--ground);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.name { font-weight: 600; white-space: nowrap; }
+
+  .pill {
+    display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px;
+    border-radius: 999px; white-space: nowrap; letter-spacing: .01em;
+  }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.crit { background: var(--crit-soft); color: var(--crit); }
+
+  /* ---------- achados ---------- */
+  .finding {
+    display: grid; grid-template-columns: 4px 1fr; gap: 0;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden; margin-bottom: 14px;
+  }
+  .finding .stripe { background: var(--line); }
+  .finding.crit .stripe { background: var(--crit); }
+  .finding.warn .stripe { background: var(--warn); }
+  .finding.ok .stripe { background: var(--ok); }
+  .finding .content { padding: 16px 20px; }
+  .finding h4 { margin: 0 0 6px; font-size: 16px; font-weight: 600; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .finding p { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); max-width: none; }
+  .finding p:last-child { margin-bottom: 0; }
+  .finding .ev {
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--ink-soft);
+  }
+
+  /* ---------- checklist ---------- */
+  .check { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-direction: column; gap: 10px; }
+  .check li {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 13px 16px 13px 44px; position: relative; max-width: none; margin: 0; font-size: 15.5px;
+  }
+  .check li::before {
+    content: ""; position: absolute; left: 16px; top: 17px;
+    width: 14px; height: 14px; border: 1.5px solid var(--accent); border-radius: 3px;
+  }
+
+  footer.doc {
+    margin-top: 60px; padding-top: 22px; border-top: 1px solid var(--line);
+    font-size: 13.5px; color: var(--ink-soft);
+  }
+  footer.doc p { max-width: none; }
+
+  /* ---------- modo de edição ---------- */
+  #editbar {
+    position: sticky; top: 0; z-index: 20; background: var(--ground);
+    border-bottom: 1px solid var(--line); padding: 8px 24px;
+    display: flex; justify-content: flex-end; gap: 10px; align-items: center;
+  }
+  #editbar button {
+    font: inherit; font-size: 13px; font-weight: 500;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 7px; padding: 6px 13px; cursor: pointer;
+  }
+  #editbar button[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+  #editbar .hint { font-size: 12.5px; color: var(--ink-soft); margin-right: auto; }
+  body.editing .wrap { outline: 2px dashed var(--accent); outline-offset: 10px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div id="editbar">
+  <span class="hint">Clique em “Editar conteúdo” para corrigir qualquer texto desta página antes de encaminhá-la.</span>
+  <button id="toggle" aria-pressed="false" type="button">Editar conteúdo</button>
+</div>
+
+<div class="wrap">
+<header class="doc">
+  <span class="eyebrow">Auditoria técnica e de conformidade</span>
+  <h1>O que você pode e o que não pode fazer com o MCP da ApoIA</h1>
+  <p class="standfirst">A ApoIA passou a oferecer suas ferramentas de consulta processual dentro do Claude, do ChatGPT e de outros assistentes. Existe restrição — ela é normativa, não técnica, e a responsabilidade é de quem conecta.</p>
+  <div class="meta">
+    <span>Alvo: apoia.pdpj.jus.br/mcp</span>
+    <span>18 de agosto de 2026</span>
+    <span>Fontes: código-fonte AGPL, manual oficial do TRF2, Resolução CNJ 615/2025</span>
+  </div>
+</header>
+
+<div class="verdict">
+  <div class="verdict-head">Veredicto</div>
+  <div class="verdict-body">
+    <p><strong>Sim, há restrição — e ela é séria.</strong> A própria página da ApoIA avisa, em vermelho, que usar o MCP em uma inteligência artificial que aproveita os dados enviados para treinamento é violação direta da LGPD e da Resolução CNJ nº 615/2025. Só é permitido usar IA com política de retenção zero, corporativa ou pessoal.</p>
+    <p><strong>Mas o sistema não impede ninguém.</strong> A ApoIA não bloqueia nem verifica qual assistente você conectou: a URL gerada funciona em qualquer cliente compatível. Quem responde pela escolha errada é o servidor que conectou, não o TRF2.</p>
+    <p><strong>Na prática:</strong> Claude e ChatGPT servem, desde que no plano certo e com a opção de treinamento desligada. O aplicativo do Gemini não serve — ele sequer aceita conectar um servidor MCP externo, e a chave gratuita do Google usa seus dados para treinar.</p>
+    <p><strong>Recomendação:</strong> pode usar, com o Claude (plano pago, “melhoria do modelo” desligada), somente em processos públicos, mantendo a anonimização ligada — e comunicando o uso à Justiça Federal no Ceará, como exige o art. 19, § 7º da Resolução 615.</p>
+  </div>
+</div>
+
+<h2>Antes de tudo: o que é isso que você está ligando</h2>
+<p class="sub">Em uma frase, sem jargão.</p>
+<p>O <strong>MCP</strong> (Model Context Protocol) é uma tomada padronizada. De um lado, a ApoIA — que já sabe conversar com o PJe, buscar peças, consultar precedentes. Do outro, um assistente de IA da sua preferência. Ao gerar a URL na página <code>/mcp</code>, você entrega ao assistente um molho de chaves: ele passa a poder, sozinho e no meio da conversa, buscar metadados de um processo, ler o texto das peças, pesquisar jurisprudência.</p>
+<p>Isso muda o desenho de responsabilidade de forma decisiva. Quando você usa a ApoIA pelo site, <strong>quem fala com a IA é o tribunal</strong>, por um contrato e uma chave institucional. Quando você usa a ApoIA por MCP, <strong>quem fala com a IA é você</strong> — pela sua conta, pelo seu plano, sob a política de privacidade que você aceitou ao assinar. O texto do processo sai do ambiente do Judiciário e entra na conta de uma empresa privada escolhida por você.</p>
+<p>É exatamente por isso que existe o aviso vermelho.</p>
+
+<h2>A restrição principal, em letra de forma</h2>
+<p class="sub">Texto literal exibido na página <code>/mcp</code> da ApoIA, extraído do código-fonte público.</p>
+<blockquote class="norm">
+  <strong>Importante</strong>: utilizar o MCP em uma IA que aproveita os dados enviados para treinamento constitui violação direta da LGPD e da Resolução CNJ nº 615/2025. Utilize somente IAs com planos corporativos ou pessoais que garantam uma política de zero retenção de dados.
+  <span class="src">apoia — app/(main)/mcp/McpPage.tsx, linhas 54-56</span>
+</blockquote>
+<p>A mesma página cita nominalmente “o Claude ou o ChatGPT” como exemplos de assistentes compatíveis. O Gemini não é citado ali — mas aparece em outro alerta do sistema, mais duro:</p>
+<blockquote class="norm">
+  Importante: evite utilizar o plano gratuito do Gemini API, pois ele armazena e utiliza os dados enviados para treinar versões futuras da IA. Esse uso não está em conformidade com a LGPD nem com a Resolução CNJ nº 615/2025.
+  <span class="src">apoia — components/error-message.tsx, linha 52</span>
+</blockquote>
+<p>O manual oficial do TRF2 repete a exigência em seção própria, chamada “Requisitos de Privacidade e LGPD”, e é ali que a regra fica mais clara:</p>
+<blockquote class="norm">
+  Zero Retenção de Dados: O cliente de IA externo selecionado deve garantir a não retenção de dados e o não aproveitamento das informações submetidas para treinamento de modelos. Conformidade Legal: A utilização de ferramentas externas sem garantias explícitas de privacidade viola a Lei Geral de Proteção de Dados Pessoais (LGPD) e a Resolução CNJ nº 615/2025.
+  <span class="src">Manual da ApoIA/TRF2 — “Servidor MCP”, trf2.gitbook.io/apoia</span>
+</blockquote>
+<p>Repare no que essas três frases têm em comum: nenhuma delas descreve uma trava. Todas descrevem um <strong>dever seu</strong>. Não existe verificação automática do assistente que você conectou — a URL gerada funciona em qualquer cliente compatível com o protocolo, inclusive nos que treinam com os seus dados. A conformidade depende inteiramente de quem configura.</p>
+
+<h2>Provedor por provedor: o que muda conforme o seu plano</h2>
+<p class="sub">A pergunta que decide tudo é uma só: esta conta usa o que eu escrevo para treinar o modelo? A resposta não depende da marca, depende do plano.</p>
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Assistente</th><th>Aceita conectar a ApoIA?</th><th>Usa seus dados para treinar?</th><th>Serve para o MCP da ApoIA?</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="name">Claude<br><span style="font-weight:400;color:var(--ink-soft);font-size:13.5px">Free, Pro, Max</span></td>
+      <td>Sim, em todos os planos (o Free aceita só um conector).</td>
+      <td>Só se você tiver ligado a opção de melhoria do modelo — desde outubro de 2025 ela é uma escolha explícita. Desligada: retenção de 30 dias. Ligada: 5 anos.</td>
+      <td><span class="pill warn">Com ressalva</span> Verifique nas configurações que a melhoria do modelo está desligada.</td>
+    </tr>
+    <tr>
+      <td class="name">Claude<br><span style="font-weight:400;color:var(--ink-soft);font-size:13.5px">Team, Enterprise, API</span></td>
+      <td>Sim. Em contas de organização, só o administrador adiciona o conector.</td>
+      <td>Não. A política de treinamento de consumidor não alcança as ofertas comerciais.</td>
+      <td><span class="pill ok">Adequado</span> É a opção mais defensável em auditoria.</td>
+    </tr>
+    <tr>
+      <td class="name">ChatGPT<br><span style="font-weight:400;color:var(--ink-soft);font-size:13.5px">Free</span></td>
+      <td>Não. Conectores MCP personalizados não existem no plano gratuito.</td>
+      <td>Sim, por padrão.</td>
+      <td><span class="pill crit">Não use</span></td>
+    </tr>
+    <tr>
+      <td class="name">ChatGPT<br><span style="font-weight:400;color:var(--ink-soft);font-size:13.5px">Plus, Pro</span></td>
+      <td>Sim, ativando o modo desenvolvedor.</td>
+      <td><strong>Sim, por padrão.</strong> É preciso desligar manualmente a melhoria do modelo em Controles de Dados.</td>
+      <td><span class="pill warn">Com ressalva</span> Só depois de desligar o treinamento — e conferindo que ficou desligado.</td>
+    </tr>
+    <tr>
+      <td class="name">ChatGPT<br><span style="font-weight:400;color:var(--ink-soft);font-size:13.5px">Business, Enterprise, Edu</span></td>
+      <td>Sim.</td>
+      <td>Não, por padrão.</td>
+      <td><span class="pill ok">Adequado</span></td>
+    </tr>
+    <tr>
+      <td class="name">Gemini<br><span style="font-weight:400;color:var(--ink-soft);font-size:13.5px">aplicativo do consumidor</span></td>
+      <td><strong>Não.</strong> O app do Gemini não aceita servidor MCP externo.</td>
+      <td>Sim: atividade ligada por padrão, retenção de 18 meses e amostras submetidas a revisão humana, guardadas por até 3 anos.</td>
+      <td><span class="pill crit">Não use</span> Tecnicamente impossível e normativamente vedado.</td>
+    </tr>
+    <tr>
+      <td class="name">Gemini<br><span style="font-weight:400;color:var(--ink-soft);font-size:13.5px">CLI, Antigravity, Vertex AI</span></td>
+      <td>Sim, por linha de comando ou configuração de projeto.</td>
+      <td>Depende da chave: a gratuita do AI Studio treina; a paga e a Vertex AI, não.</td>
+      <td><span class="pill warn">Com ressalva</span> Exige chave paga e conhecimento técnico. Nunca com a chave gratuita.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p style="font-size:14.5px;color:var(--ink-soft)">As políticas de OpenAI e Google mudam com frequência e algumas de suas páginas oficiais bloqueiam leitura automatizada. Antes de citar qualquer linha desta tabela em documento formal, confirme no painel da sua própria conta — é a única prova que vale em auditoria.</p>
+
+<h2>O que a Resolução CNJ 615/2025 exige de você</h2>
+<p class="sub">O aviso da ApoIA resume uma regra maior. Estes são os dispositivos que se aplicam a um servidor que conecta a ApoIA a uma IA privada. Texto conferido no ato oficial do CNJ.</p>
+
+<h3>1. Só é facultado usar IA privada se o tribunal não oferecer a sua</h3>
+<blockquote class="norm">
+  § 2º Quando o tribunal não oferecer solução corporativa de inteligência artificial especificamente treinada e personalizada para uso no Poder Judiciário, será facultado ao magistrado, servidor ou colaborador do Poder Judiciário a contratação direta de solução mediante assinatura ou cadastro de natureza privada, desde que atendidas as diretrizes do § 3º deste artigo.
+  <span class="src">Resolução CNJ nº 615/2025, art. 19, § 2º</span>
+</blockquote>
+
+<h3>2. O fornecedor não pode usar seus dados para treinar</h3>
+<blockquote class="norm">
+  III – as empresas fornecedoras dos serviços de LLMs e IA generativa devem observar padrões de política de proteção de dados e de propriedade intelectual (...) sendo vedado o tratamento, uso ou compartilhamento dos dados fornecidos pelos usuários do Poder Judiciário, bem como dos dados inferidos a partir desses, para treinamento, aperfeiçoamento ou quaisquer outros fins não expressamente autorizados;
+  <span class="src">Resolução CNJ nº 615/2025, art. 19, § 3º, III</span>
+</blockquote>
+
+<h3>3. Nada de sigiloso ou em segredo de justiça</h3>
+<blockquote class="norm">
+  IV – é vedado o uso de LLMs e sistemas de IA generativa de natureza privada ou externos ao Judiciário para processar, analisar, gerar conteúdo ou servir de suporte a decisões a partir de documentos ou dados sigilosos ou protegidos por segredo de justiça (...), salvo quando devidamente anonimizados na origem ou quando forem adotados mecanismos técnicos e procedimentais que garantam a efetiva proteção e segurança desses dados e de seus titulares;
+  <span class="src">Resolução CNJ nº 615/2025, art. 19, § 3º, IV</span>
+</blockquote>
+
+<h3>4. Você precisa avisar o tribunal</h3>
+<blockquote class="norm">
+  § 7º Na hipótese do § 2º deste artigo, o magistrado que contratar solução de mercado de inteligência artificial para uso em suas atividades no Poder Judiciário, ou o gestor que tiver em sua equipe servidor ou colaborador que utilize essas soluções, deverá prestar informações ao seu respectivo tribunal sobre sua utilização, na forma do regulamento.
+  <span class="src">Resolução CNJ nº 615/2025, art. 19, § 7º</span>
+</blockquote>
+<p>Esta é a exigência mais esquecida — e a que menos custa cumprir. Como diretor de secretaria, ela alcança você duas vezes: pelo seu próprio uso e pelo uso da sua equipe.</p>
+<p>No âmbito do TRF5 não há, até esta data, portaria que proíba ou condicione o uso de assistentes de IA privados. O que existe é a Portaria Conjunta nº 2, de 3 de julho de 2025, que criou o Grupo de Trabalho de IA — encarregado, entre outras coisas, de propor um protocolo de fiscalização e monitoramento do uso dessas ferramentas por magistrados e servidores. A Seção Judiciária do Ceará tem representante no grupo. Ou seja: a regra local ainda está sendo escrita, e quem documenta o próprio uso agora chega bem posicionado quando ela chegar.</p>
+
+<h3>5. Capacitação, revisão humana e registro do ato</h3>
+<p>O § 3º, I exige capacitação prévia sobre limites e riscos. O § 3º, II mantém a IA como apoio, com revisão humana e responsabilidade integral de quem assina. E o § 6º determina o registro automático, no sistema do tribunal, quando a IA generativa auxilia a redação de ato judicial — registro que <strong>não acontece</strong> quando o trabalho é feito fora da ApoIA, dentro do seu assistente pessoal.</p>
+
+<h2>As travas que a ApoIA de fato aplica</h2>
+<p class="sub">Verificado no código-fonte público e testado contra o ambiente de produção. Estas restrições são reais e funcionam sozinhas.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Trava</th><th>Como funciona</th></tr></thead>
+  <tbody>
+    <tr><td class="name">Login do PDPJ</td><td>A página <code>/mcp</code> e o endpoint exigem identidade PDPJ. Sem token válido, o servidor responde “não autorizado”. Testado em 18/08/2026: resposta 401.</td></tr>
+    <tr><td class="name">Só processos públicos</td><td>O nível máximo de sigilo liberado é configurado por tribunal. No ambiente de produção o padrão é <strong>nível 0 — apenas público</strong>; apenas dois tribunais têm liberação até o nível 1. Peça acima do limite não é entregue: a ferramenta devolve erro.</td></tr>
+    <tr><td class="name">Anonimização ligada por padrão</td><td>No caminho do MCP, o texto das peças passa por anonimização automática antes de sair: CPF, RG, endereço, telefones, e-mail, OAB, registro médico e nomes próprios. O usuário pode desligar isso nas preferências — e é aí que o risco volta.</td></tr>
+    <tr><td class="name">Somente leitura</td><td>São onze ferramentas — o manual cita as duas principais, mas o código expõe também biblioteca pessoal, precedentes, temas repetitivos, busca semântica, datas e calculadora. Todas consultam. <strong>Nenhuma escreve no PJe.</strong></td></tr>
+    <tr><td class="name">URL pessoal, com prazo</td><td>Cada usuário tem uma URL única, que vale até 8 horas a contar do login e é reativada quando você entra de novo na ApoIA. Gerar outra revoga a anterior. O manual é explícito: funciona como credencial pessoal e nunca deve ser compartilhada.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Achados da auditoria</h2>
+<p class="sub">O que encontrei ao ler o código-fonte e testar o serviço em produção. Nenhum destes pontos impede o uso; três deles pedem cautela e um pede correção pelo TRF2.</p>
+
+<div class="finding crit">
+  <div class="stripe"></div>
+  <div class="content">
+    <h4>A URL fica guardada na nuvem do provedor e revive a cada login seu <span class="pill crit">Alto</span></h4>
+    <p>O manual do TRF2 informa que a URL vale até 8 horas a contar do login. É verdade — mas conta apenas metade da história. O endereço em si <strong>nunca muda</strong>: a cada novo login seu na ApoIA, ele é reativado automaticamente, sem que você precise reconfigurar nada. Ou seja, a URL que você colou dentro do Claude ou do ChatGPT continua lá, na nuvem daquela empresa, e volta a funcionar todo dia em que você entrar na ApoIA.</p>
+    <p>Consequência prática: quem obtiver essa URL age em seu nome dentro da ApoIA sempre que você estiver com login recente — com os seus poderes de acesso ao processo. Não existe tela de sessões ativas nem botão de revogar; a única forma de cortar é entrar em <code>/mcp</code> e gerar outra URL, o que invalida a anterior.</p>
+    <p class="ev">Evidência: lib/db/dao/mcp-token.dao.ts (refreshForUsername, resolveUserByTokenId) · lib/mcp/mcp-config.ts</p>
+  </div>
+</div>
+
+<div class="finding warn">
+  <div class="stripe"></div>
+  <div class="content">
+    <h4>O identificador de acesso é gravado em log <span class="pill warn">Médio</span></h4>
+    <p>Cada chamada MCP registra o identificador do token no log da aplicação, em texto puro. Quem tiver acesso aos logs do servidor tem, junto, a credencial de todos os usuários que usaram o recurso. É correção simples e cabe ao TRF2.</p>
+    <p class="ev">Evidência: lib/db/dao/mcp-token.dao.ts, linha 75</p>
+  </div>
+</div>
+
+<div class="finding warn">
+  <div class="stripe"></div>
+  <div class="content">
+    <h4>Não há registro de uso nem limite diário no caminho MCP <span class="pill warn">Médio</span></h4>
+    <p>Pelo site, a ApoIA registra consumo e aplica cotas por usuário e por tribunal. Pelo MCP, quem paga o processamento é o seu assistente — e nada é contabilizado no relatório de uso da ApoIA. Ou seja: a instituição não enxerga quem consultou o quê. Para a Resolução 615, que exige monitoramento e auditoria, isso é uma lacuna de rastreabilidade.</p>
+    <p class="ev">Evidência: lib/utils/limits.ts não é chamado no fluxo MCP; nenhuma gravação em banco nas ferramentas</p>
+  </div>
+</div>
+
+<div class="finding warn">
+  <div class="stripe"></div>
+  <div class="content">
+    <h4>Processo público não é sinônimo de dado impessoal <span class="pill warn">Médio</span></h4>
+    <p>A trava de sigilo protege o segredo de justiça, não a privacidade. Um processo público contém nomes, endereços, laudos, dados de saúde e financeiros — dados pessoais e, muitas vezes, sensíveis. A anonimização automática reduz o risco, mas funciona por reconhecimento de padrões e por uma lista de prenomes comuns da Receita Federal: ela erra, sobretudo em nomes incomuns e em texto extraído de imagem. O próprio manual do TRF2 é honesto quanto a isso: <em>“não há garantia de que nenhum dado pessoal resistirá ao processo de anonimização”</em>. Não trate a saída como anônima.</p>
+    <p class="ev">Evidência: lib/anonym/anonym.ts · manual oficial, página “Anonimização”</p>
+  </div>
+</div>
+
+<div class="finding warn">
+  <div class="stripe"></div>
+  <div class="content">
+    <h4>O manual orienta a configuração mais permissiva no ChatGPT <span class="pill warn">Médio</span></h4>
+    <p>Para o ChatGPT, o manual do TRF2 manda selecionar “No Auth” e marcar “Allow all actions”. Isso significa que a credencial viaja dentro do endereço, e não em campo de autenticação, e que o assistente executa qualquer ferramenta sem pedir sua confirmação a cada uso. Funciona, mas remove o último ponto em que um humano poderia dizer “não”. Prefira, quando o cliente permitir, aprovar ferramenta a ferramenta.</p>
+    <p class="ev">Evidência: manual oficial, página “Servidor MCP”, seção OpenAI (ChatGPT)</p>
+  </div>
+</div>
+
+<div class="finding warn">
+  <div class="stripe"></div>
+  <div class="content">
+    <h4>Recurso novo, sem norma própria e sem termo de uso <span class="pill warn">Médio</span></h4>
+    <p>O MCP entrou no código em julho de 2026 e recebeu ajustes até 12 de agosto. Não existe ato normativo — do CNJ, do PDPJ ou do TRF2 — que discipline especificamente o uso da ApoIA por MCP: o que há é a página de manual e a regra geral da Resolução 615. A ApoIA também não publica termos de uso nem política de privacidade, o que enfraquece a transparência exigida pela LGPD.</p>
+    <p class="ev">Evidência: histórico de commits; busca por atos normativos em atos.cnj.jus.br e nos portais TRF2/TRF5</p>
+  </div>
+</div>
+
+<div class="finding ok">
+  <div class="stripe"></div>
+  <div class="content">
+    <h4>O que está bem feito <span class="pill ok">Sem ressalva</span></h4>
+    <p>A autenticação é obrigatória e efetiva; o token do PDPJ fica cifrado no banco, não na URL; a biblioteca pessoal só devolve documentos do próprio usuário; o nível de sigilo é verificado peça a peça, no ponto certo; e a anonimização vem ligada por padrão. O código é aberto sob licença AGPL, o que permitiu esta auditoria — mérito do TRF2.</p>
+  </div>
+</div>
+
+<h2>O que fazer antes de conectar</h2>
+<p class="sub">Cinco passos, na ordem. Se algum falhar, não conecte.</p>
+<ul class="check">
+  <li><strong>Escolha o assistente certo.</strong> Claude em plano pago é a recomendação. Confirme, nas configurações da conta, que a opção de melhoria do modelo está desligada — e guarde uma captura de tela com a data.</li>
+  <li><strong>Trate a URL como senha.</strong> Não a cole em e-mail, chat de equipe ou documento compartilhado. Se desconfiar de exposição, entre na página <code>/mcp</code> e gere outra: isso revoga a anterior na hora.</li>
+  <li><strong>Mantenha a anonimização ligada.</strong> Ela é o padrão. Só desligue com motivo concreto, e religue depois.</li>
+  <li><strong>Trabalhe apenas com processo público.</strong> Nada de sigiloso ou em segredo de justiça, ainda que o sistema tente barrar sozinho. A vedação do art. 19, § 3º, IV é sua, não do software.</li>
+  <li><strong>Comunique o uso à Justiça Federal no Ceará.</strong> Uma comunicação curta à área competente cumpre o art. 19, § 7º e protege você e sua equipe. É o passo que quase ninguém dá.</li>
+</ul>
+
+<footer class="doc">
+  <p><strong>Como esta auditoria foi feita.</strong> Leitura do código-fonte público da ApoIA (github.com/trf2-jus-br/apoia, licença AGPL-3.0, ramo master baixado em 18/08/2026); leitura do manual oficial do TRF2 (trf2.gitbook.io/apoia); testes diretos contra o ambiente de produção, sem uso de credenciais; conferência do texto da Resolução CNJ nº 615/2025 no ato oficial do CNJ; e verificação das políticas públicas de dados de Anthropic, OpenAI e Google. Nenhum dado processual foi acessado, enviado a terceiros ou utilizado em qualquer etapa.</p>
+  <p><strong>O que não foi possível verificar.</strong> O comportamento da ApoIA depois do login — a página <code>/mcp</code> autenticada, a URL efetivamente gerada e a resposta real das ferramentas — não foi testado, porque isso exigiria credencial do PDPJ. As conclusões sobre travas de sigilo, anonimização e prazo do token vêm da leitura do código publicado e do manual, não de execução. Nenhum ato normativo específico sobre uso da ApoIA via MCP foi localizado no CNJ, no PDPJ, no TRF2 ou no TRF5.</p>
+</footer>
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('toggle');
+    var wrap = document.querySelector('.wrap');
+    btn.addEventListener('click', function () {
+      var on = btn.getAttribute('aria-pressed') === 'true';
+      var next = !on;
+      btn.setAttribute('aria-pressed', String(next));
+      wrap.setAttribute('contenteditable', String(next));
+      document.body.classList.toggle('editing', next);
+      btn.textContent = next ? 'Concluir edição' : 'Editar conteúdo';
+      if (next) wrap.focus();
+    });
+  })();
+</script>
+
+</body>
+</html>
